@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sentidos y cerebro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root {
+  --bg: #0E1620;
+  --bg2: #132131;
+  --panel: #182A3A;
+  --line: rgba(234,240,242,.12);
+  --fg: #EAF0F2;
+  --soft: #A9BCC6;
+  --heat: #FF7A3D;
+  --mint: #3EDDB4;
+  --wine: #C2416B;
+  --ink: #0E1620;
+  --display: 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
+  --body: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { max-width: 100%; }
+::selection { background: var(--heat); color: var(--ink); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: var(--mint); }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+p { margin: 0; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+.chapter { position: relative; min-height: 100vh; display: flex; align-items: center; padding-block: 96px; overflow: hidden; }
+.h2 { font-size: clamp(36px, 5.2vw, 76px); font-weight: 750; }
+.lead { font-size: clamp(19px, 1.7vw, 24px); color: var(--soft); max-width: 60ch; line-height: 1.45; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.hot { color: var(--heat); }
+.cool { color: var(--mint); }
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; animation: drift 12s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate(-40px, -30px); } to { transform: translate(60px, 50px); } }
+
+/* ---------- progreso, puntos, ayuda ---------- */
+.progress { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 4px; z-index: 40; background: transparent; }
+.progress span { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--mint), var(--heat)); }
+.dots { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 12px; }
+.dots button { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--soft); background: transparent; padding: 0; cursor: pointer; transition: background .3s, border-color .3s, transform .3s var(--ease); }
+.dots button:hover { transform: scale(1.3); }
+.dots button[aria-current="true"] { background: var(--mint); border-color: var(--mint); transform: scale(1.25); }
+.hint { position: fixed; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40; font-family: var(--mono); font-size: 13px; color: var(--soft); background: rgba(19,33,49,.85); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; transition: opacity .6s; }
+.hint kbd { font-family: var(--mono); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.hint.gone { opacity: 0; pointer-events: none; }
+
+/* ---------- portada ---------- */
+.hero .wrap { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 7.4vw, 112px); font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--heat); }
+.hero h1 b { font-weight: 800; color: var(--mint); }
+.hero .lead { margin-top: 28px; }
+.byline { margin-top: 40px; font-size: 15px; color: var(--soft); }
+.bottle { width: 100%; max-width: 360px; justify-self: center; animation: float 4.5s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-12px); } to { transform: translateY(12px); } }
+.merc { transform-box: fill-box; transform-origin: center bottom; animation: merc 3.4s ease-in-out infinite alternate; }
+@keyframes merc { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+.ripple { transform-box: fill-box; transform-origin: center; animation: ripple 3s ease-out infinite; opacity: 0; }
+.ripple.r2 { animation-delay: 1s; } .ripple.r3 { animation-delay: 2s; }
+@keyframes ripple { 0% { transform: scale(.3); opacity: 0; } 15% { opacity: .8; } 100% { transform: scale(2.6); opacity: 0; } }
+.blink { animation: blink 1.4s ease-in-out infinite alternate; }
+@keyframes blink { from { opacity: .25; } to { opacity: 1; } }
+.cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); font-family: var(--mono); font-size: 13px; color: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cue i { width: 2px; height: 36px; background: linear-gradient(var(--mint), transparent); animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- bodega ---------- */
+.stats { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.stat { padding: 32px 28px 8px 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stat + .stat { padding-left: 28px; border-left: 1px solid var(--line); }
+.stat strong { font-family: var(--display); font-size: clamp(44px, 5vw, 76px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--soft); }
+
+/* ---------- escenas fijas ---------- */
+.stage { height: 100vh; display: flex; align-items: center; padding-block: 72px 48px; }
+.stage .wrap { display: grid; gap: 40px; }
+.kicker-free { font-size: clamp(30px, 3.6vw, 52px); font-weight: 750; }
+
+/* calor */
+.heat-grid { grid-template-columns: .9fr 1.1fr; align-items: center; }
+.readout { font-family: var(--mono); font-size: clamp(72px, 10vw, 150px); font-weight: 700; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; transition: color .4s; }
+.place { margin-top: 8px; font-size: 22px; color: var(--soft); min-height: 1.5em; }
+.warn { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--heat); opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s var(--ease); }
+.warn.on { opacity: 1; transform: none; }
+.box20 { width: 100%; max-width: 440px; margin-top: 28px; }
+.chart { width: 100%; height: auto; }
+.chart text { font-family: var(--body); font-size: 13px; fill: var(--soft); }
+.note { font-size: 13px; color: var(--soft); margin-top: 8px; }
+
+/* 4 % */
+.four .wrap { display: grid; grid-template-columns: 1fr auto; gap: 56px; align-items: center; }
+.four { background: var(--heat); color: var(--ink); }
+.four .big { font-family: var(--display); font-size: clamp(140px, 22vw, 320px); font-weight: 800; line-height: .9; letter-spacing: -0.05em; }
+.four p.s { font-family: var(--display); font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.12; max-width: 18ch; margin-top: 16px; letter-spacing: -0.02em; }
+.grid25 { display: grid; grid-template-columns: repeat(5, 64px); gap: 12px; }
+.grid25 i { height: 40px; border-radius: 8px; background: rgba(14,22,32,.14); border: 2px solid rgba(14,22,32,.3); }
+.grid25 i.bad { background: var(--ink); border-color: var(--ink); animation: beat 1.3s ease-in-out infinite alternate; }
+@keyframes beat { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+/* ventas */
+.sales .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.cons { margin-top: 36px; display: grid; gap: 24px; }
+.cons > div { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+.cons h3 { font-size: 24px; letter-spacing: -0.01em; }
+.cons p { color: var(--soft); }
+.ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel); }
+.ico svg { width: 24px; height: 24px; }
+.wob { background: var(--panel); border: 1px solid var(--line); border-radius: 28px; padding: 32px; }
+.wob h3 { font-size: 26px; }
+.bars { height: 300px; display: flex; justify-content: space-around; align-items: flex-end; border-bottom: 2px solid var(--line); margin-top: 24px; }
+.bars div { display: flex; gap: 12px; align-items: flex-end; height: 100%; }
+.bars i { width: 34px; height: 92%; border-radius: 8px 8px 3px 3px; transform-origin: bottom; animation: wob 2.6s ease-in-out infinite alternate; }
+@keyframes wob { from { transform: scaleY(.28); } to { transform: scaleY(1); } }
+.lbls { display: flex; justify-content: space-around; margin-top: 12px; font-weight: 700; }
+
+/* qué es */
+.what .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.what .def { font-family: var(--display); font-size: clamp(24px, 2.4vw, 34px); font-weight: 650; line-height: 1.2; letter-spacing: -0.015em; margin-top: 22px; max-width: 26ch; }
+.what .def b { color: var(--mint); font-weight: 750; }
+.ex { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+.ex span { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 16px; font-size: 16px; }
+.vs { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.vs div { padding: 18px 18px 0 0; min-width: 0; }
+.vs div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.vs b { display: block; font-family: var(--display); font-size: 30px; color: var(--heat); letter-spacing: -0.02em; }
+.vs span { color: var(--soft); font-size: 15px; }
+.net, .cloudpts { width: 100%; height: auto; }
+.net text { font-family: var(--body); font-size: 15px; font-weight: 700; fill: var(--fg); }
+.pt { animation: blink 2s ease-in-out infinite alternate; }
+@media (max-width: 860px) { .what .wrap { grid-template-columns: 1fr; gap: 32px; } .vs { grid-template-columns: 1fr; } .vs div + div { padding-left: 0; border-left: 0; } }
+
+/* capa */
+.layer .wrap { display: grid; gap: 48px; }
+.duo { display: grid; grid-template-columns: 1fr 140px 1fr; align-items: stretch; }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
+.pane .tag { align-self: flex-start; font-family: var(--mono); font-weight: 700; font-size: 14px; padding: 5px 14px; border-radius: 999px; background: var(--bg); }
+.pane h3 { font-size: clamp(34px, 3.4vw, 52px); }
+.pane .what { font-size: 20px; font-weight: 600; }
+.pane p.d { color: var(--soft); }
+.flow { align-self: center; width: 100%; height: 60px; }
+
+/* viaje */
+.voy-grid { grid-template-columns: 300px 1fr; align-items: center; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.steps li { padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); color: var(--soft); transition: background .35s, color .35s, border-color .35s, transform .35s var(--ease); }
+.steps li b { display: block; font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.steps li.on { background: var(--panel); color: var(--fg); border-color: var(--mint); transform: translateX(6px); }
+.steps li.on b { color: var(--mint); }
+.steps li.alert.on { border-color: var(--heat); }
+.steps li.alert.on b { color: var(--heat); }
+.map { width: 100%; height: auto; overflow: visible; }
+.map text { font-family: var(--body); font-weight: 700; font-size: 16px; fill: var(--fg); }
+.map .t { font-family: var(--mono); font-size: 15px; fill: var(--mint); }
+.dash { stroke-dasharray: 2 14; animation: dash 1.1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -32; } }
+.voy-read { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
+.voy-read .readout { font-size: clamp(56px, 7vw, 104px); }
+.alertcard { display: flex; gap: 16px; align-items: center; padding: 16px 22px; border-radius: 18px; border: 2px solid var(--heat); background: rgba(255,122,61,.1); opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .35s, transform .45s var(--ease), border-color .4s, background .4s; }
+.alertcard.on { opacity: 1; transform: none; }
+.alertcard.safe { border-color: var(--mint); background: rgba(62,221,180,.1); }
+.alertcard strong { display: block; font-size: 18px; }
+.alertcard span { color: var(--soft); font-size: 15px; }
+
+/* previsión */
+.fc { width: 100%; height: auto; }
+.fc text { font-family: var(--body); fill: var(--fg); }
+.fc .in rect { fill: var(--panel); stroke: var(--line); }
+
+/* beneficios */
+.ben .wrap { display: grid; gap: 48px; }
+.shrink { display: grid; gap: 14px; }
+.shrink .row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+.shrink .bar { height: 46px; border-radius: 23px; transform-origin: left; }
+.shrink .lab { font-family: var(--mono); color: var(--soft); }
+.shrink .lab b { font-family: var(--display); font-size: 40px; color: var(--fg); margin-right: 8px; letter-spacing: -0.02em; }
+.gains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.gains div { padding: 28px 28px 0 0; min-width: 0; }
+.gains div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+.gains h3 { font-size: clamp(28px, 2.6vw, 38px); margin-bottom: 10px; }
+.gains p { color: var(--soft); }
+.ods { font-size: 15px; color: var(--soft); }
+
+/* riesgos */
+.risk .wrap { display: grid; gap: 48px; }
+.risks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.risks article { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 14px; }
+.risks article.key { border-color: var(--heat); }
+.risks h3 { font-size: 28px; letter-spacing: -0.02em; }
+.risks p { color: var(--soft); }
+
+/* final */
+.end .wrap { display: grid; grid-template-columns: 1.2fr .8fr; gap: 56px; align-items: center; }
+.end h2 { font-size: clamp(48px, 7vw, 104px); font-weight: 800; }
+.recap { display: grid; gap: 14px; }
+.recap div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.recap b { font-family: var(--mono); font-size: 14px; color: var(--mint); letter-spacing: .06em; text-transform: uppercase; padding-top: 3px; }
+.ask { margin-top: 40px; display: inline-block; font-family: var(--display); font-size: clamp(28px, 3vw, 40px); font-weight: 750; color: var(--ink); background: var(--heat); padding: 14px 36px; border-radius: 999px; animation: breathe 1.6s ease-in-out infinite alternate; }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+/* ---------- pantallas pequeñas ---------- */
+@media (max-width: 860px) {
+  .hero .wrap, .sales .wrap, .end .wrap, .four .wrap, .heat-grid, .voy-grid { grid-template-columns: 1fr; }
+  .bottle { max-width: 200px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .duo { grid-template-columns: 1fr; gap: 12px; }
+  .flow { transform: rotate(90deg); height: 60px; width: 90px; justify-self: center; }
+  .gains, .risks { grid-template-columns: 1fr; }
+  .gains div + div { padding-left: 0; border-left: 0; }
+  .shrink .row { grid-template-columns: 1fr; gap: 8px; }
+  .dots { display: none; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .steps li.on { transform: none; }
+  .stage { padding-block: 56px 24px; }
+  .stage .wrap { gap: 20px; }
+  .box20 { max-width: 260px; margin-top: 12px; }
+  .grid25 { grid-template-columns: repeat(5, 44px); }
+  .grid25 i { height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+<nav class="dots" id="dots" aria-label="Capítulos"></nav>
+<p class="hint" id="hint">Haz clic y usa <kbd>→</kbd> <kbd>←</kbd> o <kbd>espacio</kbd> para presentar</p>
+
+<main>
+<!-- 1 · PORTADA -->
+<section class="chapter hero" id="inicio" data-title="Inicio">
+  <div class="blob" style="width:520px;height:520px;left:-140px;top:-160px;background:rgba(255,122,61,.22)"></div>
+  <div class="blob" style="width:480px;height:480px;right:-120px;bottom:-140px;background:rgba(62,221,180,.16);animation-duration:15s"></div>
+  <div class="wrap">
+    <div>
+      <h1>El vino avisa del <em>calor</em>. Los datos, de las <b>ventas</b>.</h1>
+      <p class="lead">IoT de temperatura y Big Data para Bodegas La Llanura, una bodega de Alcázar de San Juan que exporta el 60 % de su vino a China y México.</p>
+      <p class="byline">Capa «sentidos y cerebro» · Digitalización aplicada · 1º CFGS Comercio Internacional · Adam</p>
+    </div>
+    <svg class="bottle" viewBox="0 0 440 640" role="img" aria-label="Botella de vino con un termómetro dentro que sube y baja, y ondas de señal saliendo del cuello">
+      <circle class="ripple" cx="220" cy="110" r="60" fill="none" stroke="#3EDDB4" stroke-width="3"/>
+      <circle class="ripple r2" cx="220" cy="110" r="60" fill="none" stroke="#3EDDB4" stroke-width="3"/>
+      <circle class="ripple r3" cx="220" cy="110" r="60" fill="none" stroke="#3EDDB4" stroke-width="3"/>
+      <rect x="194" y="44" width="52" height="34" rx="8" fill="#8A5A3C"/>
+      <rect x="188" y="74" width="64" height="120" rx="12" fill="#3A1426" stroke="#C2416B" stroke-width="6"/>
+      <path d="M150 270 Q150 210 190 190 L250 190 Q290 210 290 270 L290 590 Q290 622 258 622 L182 622 Q150 622 150 590 Z" fill="#3A1426" stroke="#C2416B" stroke-width="6"/>
+      <circle class="blink" cx="220" cy="128" r="11" fill="#3EDDB4"/>
+      <rect x="170" y="320" width="100" height="250" rx="18" fill="#F1F3F2"/>
+      <rect x="206" y="346" width="28" height="170" rx="14" fill="#D5DCDD"/>
+      <rect class="merc" x="212" y="360" width="16" height="170" rx="8" fill="#FF7A3D"/>
+      <circle cx="220" cy="534" r="24" fill="#FF7A3D"/>
+      <g fill="#4A5862"><rect x="240" y="370" width="16" height="4" rx="2"/><rect x="240" y="410" width="16" height="4" rx="2"/><rect x="240" y="450" width="16" height="4" rx="2"/><rect x="240" y="490" width="16" height="4" rx="2"/></g>
+    </svg>
+  </div>
+  <div class="cue" aria-hidden="true">baja<i></i></div>
+</section>
+
+<!-- 2 · BODEGA -->
+<section class="chapter" id="bodega" data-title="La bodega">
+  <div class="wrap">
+    <h2 class="h2 rv">Una bodega pequeña que vive de exportar</h2>
+    <div class="stats">
+      <div class="stat rv"><strong data-count="25">25</strong><span>empleados en Alcázar de San Juan (Ciudad Real)</span></div>
+      <div class="stat rv"><strong data-count="60" data-suffix=" %">60 %</strong><span>de su vino se vende en China y México</span></div>
+      <div class="stat rv"><strong>20′</strong><span>contenedores de 20 pies, 30–40 días de barco hasta China</span></div>
+      <div class="stat rv"><strong class="hot">+50 °C</strong><span>dentro de un contenedor parado al sol en un puerto</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · CALOR -->
+<section id="calor" data-title="El calor" data-stops="0,0.2,0.4,0.6,0.8,1">
+  <div class="stage">
+    <div class="wrap heat-grid">
+      <div>
+        <h2 class="kicker-free">Un contenedor al sol es un horno</h2>
+        <p class="readout cool" id="hRead" aria-live="polite">16 °C</p>
+        <p class="place" id="hPlace">Bodega · Alcázar de San Juan</p>
+        <p class="warn" id="hWarn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>Por encima de 25 °C el vino se estropea</p>
+        <svg class="box20" viewBox="0 0 420 210" role="img" aria-label="Contenedor de 20 pies que cambia de color con la temperatura">
+          <g id="waves" opacity="0" fill="none" stroke="#FF7A3D" stroke-width="4" stroke-linecap="round">
+            <path class="dash" d="M90 22 q10 -10 0 -20"/><path class="dash" d="M210 22 q10 -10 0 -20"/><path class="dash" d="M330 22 q10 -10 0 -20"/>
+          </g>
+          <rect id="boxBody" x="10" y="40" width="400" height="150" rx="6" fill="#3EDDB4"/>
+          <g stroke="rgba(14,22,32,.22)" stroke-width="3">
+            <line x1="40" y1="48" x2="40" y2="182"/><line x1="70" y1="48" x2="70" y2="182"/><line x1="100" y1="48" x2="100" y2="182"/><line x1="130" y1="48" x2="130" y2="182"/><line x1="160" y1="48" x2="160" y2="182"/><line x1="190" y1="48" x2="190" y2="182"/><line x1="220" y1="48" x2="220" y2="182"/><line x1="250" y1="48" x2="250" y2="182"/><line x1="280" y1="48" x2="280" y2="182"/><line x1="310" y1="48" x2="310" y2="182"/>
+          </g>
+          <rect x="336" y="48" width="66" height="134" rx="3" fill="rgba(14,22,32,.14)"/>
+          <line x1="369" y1="48" x2="369" y2="182" stroke="rgba(14,22,32,.3)" stroke-width="3"/>
+          <circle class="blink" cx="30" cy="60" r="7" fill="#0E1620"/>
+          <text x="22" y="178" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="rgba(14,22,32,.6)">20′ · LA LLANURA</text>
+        </svg>
+      </div>
+      <div>
+        <svg class="chart" viewBox="0 0 600 330" role="img" aria-label="Gráfico de la temperatura dentro del contenedor durante el viaje: 16, 29, 41, 36, 47 y 31 grados frente a un límite de 25">
+          <rect x="30" y="16" width="550" height="139" fill="#FF7A3D" opacity=".13"/>
+          <line x1="30" y1="290" x2="580" y2="290" stroke="rgba(234,240,242,.18)" stroke-width="2"/>
+          <line x1="30" y1="155" x2="580" y2="155" stroke="#3EDDB4" stroke-width="2.5" stroke-dasharray="10 8"/>
+          <text x="578" y="176" text-anchor="end" style="fill:#3EDDB4;font-weight:700">Límite: 25 °C</text>
+          <polyline id="hLine" points="40,203.6" fill="none" stroke="#FF7A3D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle id="hDot" cx="40" cy="203.6" r="9" fill="#FF7A3D" stroke="#0E1620" stroke-width="3"/>
+          <g text-anchor="middle"><text x="40" y="314">Bodega</text><text x="144" y="314">Valencia</text><text x="248" y="314">Mar Rojo</text><text x="352" y="314">Índico</text><text x="456" y="314">Singapur</text><text x="560" y="314">Shanghái</text></g>
+        </svg>
+        <p class="note">Temperaturas de ejemplo para explicar el problema, no medidas reales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · 4 % -->
+<section class="chapter four" id="cuatro" data-title="4 %">
+  <div class="wrap">
+    <div>
+      <p class="big"><span data-count="4" data-suffix=" %">4 %</span></p>
+      <p class="s">de los contenedores llega con el vino estropeado por el calor</p>
+      <p style="margin-top:18px;font-size:20px">Es decir, 1 de cada 25 envíos.</p>
+    </div>
+    <div class="grid25" id="g25" aria-label="25 contenedores, uno estropeado"></div>
+  </div>
+</section>
+
+<!-- 5 · VENTAS -->
+<section class="chapter sales" id="ventas" data-title="Las ventas">
+  <div class="blob" style="width:460px;height:460px;right:-160px;top:-120px;background:rgba(255,122,61,.12)"></div>
+  <div class="wrap">
+    <div>
+      <h2 class="h2 rv">Y además, no sabe cuánto venderá</h2>
+      <p class="lead rv" style="margin-top:20px">Cada temporada, en cada país, produce y envía a ojo.</p>
+      <div class="cons">
+        <div class="rv"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#3EDDB4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M8 3h8l2 4H6z"/></svg></span><div><h3>Si produce de más</h3><p>El vino se queda parado en el almacén, y el dinero también.</p></div></div>
+        <div class="rv"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#FF7A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 13V7h-6"/></svg></span><div><h3>Si produce de menos</h3><p>Pierde pedidos y el importador busca otro vino.</p></div></div>
+      </div>
+    </div>
+    <div class="wob rv" aria-label="Gráfico ilustrativo de pedidos que cambian sin parar en China y México">
+      <h3>¿Cuánto pedirán este año?</h3>
+      <div class="bars">
+        <div><i style="background:#FF7A3D;animation-duration:2.3s"></i><i style="background:#FF7A3D;animation-duration:3.1s;animation-delay:-1s"></i><i style="background:#FF7A3D;animation-duration:2.7s;animation-delay:-2s"></i><i style="background:#FF7A3D;animation-duration:3.4s;animation-delay:-.5s"></i></div>
+        <div><i style="background:#3EDDB4;animation-duration:3s;animation-delay:-1.5s"></i><i style="background:#3EDDB4;animation-duration:2.4s;animation-delay:-.7s"></i><i style="background:#3EDDB4;animation-duration:3.3s;animation-delay:-2.2s"></i><i style="background:#3EDDB4;animation-duration:2.8s"></i></div>
+      </div>
+      <div class="lbls"><span class="hot">China</span><span class="cool">México</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5b · QUÉ ES EL IoT -->
+<section class="chapter what" id="que-iot" data-title="Qué es el IoT">
+  <div class="wrap">
+    <div>
+      <h2 class="h2 rv">¿Qué es el IoT?</h2>
+      <p class="def rv">El <b>Internet de las Cosas</b> son objetos con sensores conectados a internet. Miden lo que pasa a su alrededor y envían los datos solos, sin que nadie los apunte.</p>
+      <div class="ex rv"><span>Reloj inteligente que mide el pulso</span><span>Termostato que se controla desde el móvil</span><span>Paquete que se sigue en tiempo real</span></div>
+    </div>
+    <svg class="net rv" viewBox="0 0 520 420" role="img" aria-label="Cuatro objetos conectados a internet que envían datos a la nube">
+      <g fill="none" stroke="#A9BCC6" stroke-width="3" stroke-linecap="round">
+        <line class="dash" x1="260" y1="200" x2="90" y2="80"/><line class="dash" x1="260" y1="200" x2="430" y2="80"/><line class="dash" x1="260" y1="200" x2="90" y2="330"/><line class="dash" x1="260" y1="200" x2="430" y2="330"/>
+      </g>
+      <circle class="ripple" cx="260" cy="200" r="58" fill="none" stroke="#3EDDB4" stroke-width="2"/>
+      <circle cx="260" cy="200" r="58" fill="#182A3A" stroke="#3EDDB4" stroke-width="3"/>
+      <path d="M232 214h52a14 14 0 0 0 0-28 21 21 0 0 0-40 5 12 12 0 0 0-12 23z" fill="#3EDDB4"/>
+      <text x="260" y="240" text-anchor="middle" style="font-size:13px">Internet</text>
+      <g><circle cx="90" cy="80" r="42" fill="#182A3A" stroke="rgba(234,240,242,.2)"/><rect x="74" y="62" width="32" height="38" rx="9" fill="none" stroke="#EAF0F2" stroke-width="3"/><path d="M80 82h6l3-7 4 13 3-6h4" fill="none" stroke="#FF7A3D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="90" y="144" text-anchor="middle">Reloj</text></g>
+      <g><circle cx="430" cy="80" r="42" fill="#182A3A" stroke="rgba(234,240,242,.2)"/><circle cx="430" cy="80" r="20" fill="none" stroke="#EAF0F2" stroke-width="3"/><path d="M430 80l9-9" stroke="#FF7A3D" stroke-width="3" stroke-linecap="round"/><text x="430" y="144" text-anchor="middle">Termostato</text></g>
+      <g><circle cx="90" cy="330" r="42" fill="#182A3A" stroke="rgba(234,240,242,.2)"/><path d="M72 318l18-10 18 10v22l-18 10-18-10z M72 318l18 10 18-10 M90 328v22" fill="none" stroke="#EAF0F2" stroke-width="3" stroke-linejoin="round"/><text x="90" y="394" text-anchor="middle">Paquete</text></g>
+      <g><circle cx="430" cy="330" r="42" fill="#182A3A" stroke="#FF7A3D" stroke-width="2"/><rect x="408" y="316" width="44" height="28" rx="3" fill="#FF7A3D"/><circle class="blink" cx="416" cy="323" r="3.5" fill="#0E1620"/><text x="430" y="394" text-anchor="middle" style="fill:#FF7A3D">Contenedor</text></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 5c · QUÉ ES EL BIG DATA -->
+<section class="chapter what" id="que-bigdata" data-title="Qué es el Big Data">
+  <div class="wrap">
+    <div>
+      <h2 class="h2 rv">¿Qué es el Big Data?</h2>
+      <p class="def rv">Es analizar <b>cantidades enormes de datos</b> para encontrar patrones y prever qué va a pasar. Una persona no podría con tantos datos; un ordenador, sí.</p>
+      <div class="vs rv"><div><b>Volumen</b><span>muchísimos datos</span></div><div><b>Velocidad</b><span>llegan sin parar</span></div><div><b>Variedad</b><span>de muchos tipos</span></div></div>
+      <div class="ex rv"><span>Netflix te recomienda series</span><span>Google Maps prevé los atascos</span></div>
+    </div>
+    <svg class="cloudpts rv" id="cloudpts" viewBox="0 0 520 400" role="img" aria-label="Una nube de datos sueltos de la que sale una tendencia clara">
+      <path id="trend" d="M30 330 C130 300, 180 250, 260 220 S400 120, 490 70" fill="none" stroke="#FF7A3D" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 6 · CAPA -->
+<section class="chapter layer" id="capa" data-title="Mi capa">
+  <div class="wrap">
+    <h2 class="h2 rv">Mi capa del mecano: sentidos y cerebro</h2>
+    <div class="duo">
+      <article class="pane rv">
+        <span class="tag hot">OT</span>
+        <h3>Sentidos</h3>
+        <p class="what">IoT de temperatura</p>
+        <p class="d">Sensores dentro de cada contenedor que observan el calor en cada momento del viaje. Trabajan en el mundo físico: por eso son OT.</p>
+      </article>
+      <svg class="flow" viewBox="0 0 140 60" aria-hidden="true">
+        <line class="dash" x1="10" y1="30" x2="112" y2="30" stroke="#A9BCC6" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="112,18 132,30 112,42" fill="#3EDDB4"/>
+      </svg>
+      <article class="pane rv">
+        <span class="tag cool">IT</span>
+        <h3>Cerebro</h3>
+        <p class="what">Big Data</p>
+        <p class="d">Analiza los datos de los sensores y las ventas de años anteriores para decidir. Es tratamiento de información: por eso es IT.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · SENTIDOS: VIAJE -->
+<section id="viaje" data-title="Sentidos" data-stops="0,0.28,0.56,0.68,0.8,1">
+  <div class="stage">
+    <div class="wrap voy-grid">
+      <div>
+        <h2 class="kicker-free" style="margin-bottom:22px">Sentidos: el contenedor avisa</h2>
+        <ol class="steps" id="steps">
+          <li><b>1 · Mide</b>Temperatura, humedad y GPS cada 15 minutos</li>
+          <li><b>2 · Envía</b>Por 4G o satélite a la nube</li>
+          <li class="alert"><b>3 · Avisa</b>Alerta al móvil si pasa de 25 °C</li>
+          <li><b>4 · Actúa</b>El transitario mueve el contenedor a la sombra</li>
+        </ol>
+      </div>
+      <div>
+        <svg class="map" viewBox="0 0 1000 420" role="img" aria-label="Ruta de Valencia a Shanghái por Suez y Singapur con un barco que avanza al hacer scroll">
+          <path id="route" d="M60 270 C160 160, 250 340, 330 260 S520 370, 700 290 S880 130, 950 180" fill="none" stroke="rgba(234,240,242,.22)" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+          <path id="routeDone" d="M60 270 C160 160, 250 340, 330 260 S520 370, 700 290 S880 130, 950 180" fill="none" stroke="#3EDDB4" stroke-width="4" stroke-linecap="round"/>
+          <g id="cloud" transform="translate(860 40)">
+            <path d="M18 40h52a16 16 0 0 0 0-32 24 24 0 0 0-46 6 14 14 0 0 0-6 26z" fill="#182A3A" stroke="#3EDDB4" stroke-width="3"/>
+          </g>
+          <line id="link" class="dash" x1="60" y1="250" x2="904" y2="80" stroke="#3EDDB4" stroke-width="2.5" opacity="0"/>
+          <circle cx="700" cy="290" r="18" fill="none" stroke="#FF7A3D" stroke-width="3" class="ripple"/>
+          <circle cx="60" cy="270" r="10" fill="#3EDDB4"/><circle cx="330" cy="260" r="10" fill="#3EDDB4"/><circle id="sing" cx="700" cy="290" r="12" fill="#FF7A3D"/><circle cx="950" cy="180" r="10" fill="#3EDDB4"/>
+          <text x="60" y="310" text-anchor="middle">Valencia</text><text x="330" y="300" text-anchor="middle">Suez</text><text x="700" y="330" text-anchor="middle">Singapur</text><text x="950" y="220" text-anchor="middle">Shanghái</text>
+          <g id="ship">
+            <polygon points="-34,-4 34,-4 25,16 -25,16" fill="#EAF0F2"/>
+            <rect x="-27" y="-22" width="16" height="16" rx="2" fill="#FF7A3D"/><rect x="-8" y="-22" width="16" height="16" rx="2" fill="#3EDDB4"/><rect x="11" y="-22" width="16" height="16" rx="2" fill="#C2416B"/>
+            <circle class="blink" cx="0" cy="-32" r="5" fill="#3EDDB4"/>
+          </g>
+        </svg>
+        <div class="voy-read">
+          <p class="readout cool" id="vRead" aria-live="polite">22 °C</p>
+          <div class="alertcard" id="alert" role="status">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF7A3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>
+            <div><strong id="aT">Alerta: 31 °C en Singapur</strong><span id="aS">El contenedor espera al sol en el transbordo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · CEREBRO: BIG DATA -->
+<section id="cerebro" data-title="Cerebro" data-stops="0,0.35,0.6,1">
+  <div class="stage">
+    <div class="wrap">
+      <h2 class="kicker-free">Cerebro: Big Data para prever las ventas</h2>
+      <svg class="fc" viewBox="0 0 1100 470" role="img" aria-label="Cuatro tipos de datos fluyen hacia el Big Data, que da una previsión de ventas por trimestre para China y México">
+        <g class="in" font-size="20" font-weight="700">
+          <g class="inp"><rect x="0" y="10" width="330" height="76" rx="18"/><text x="26" y="56">Ventas de años anteriores</text></g>
+          <g class="inp"><rect x="0" y="130" width="330" height="76" rx="18"/><text x="26" y="176">Fiestas: Año Nuevo chino</text></g>
+          <g class="inp"><rect x="0" y="250" width="330" height="76" rx="18"/><text x="26" y="296">Temperaturas de cada viaje</text></g>
+          <g class="inp"><rect x="0" y="370" width="330" height="76" rx="18"/><text x="26" y="416">Tipo de cambio yuan y peso</text></g>
+        </g>
+        <g fill="none" stroke="rgba(234,240,242,.25)" stroke-width="3">
+          <path class="cv" d="M330 48 C450 48, 450 228, 560 228"/>
+          <path class="cv" d="M330 168 C450 168, 450 228, 560 228"/>
+          <path class="cv" d="M330 288 C450 288, 450 228, 560 228"/>
+          <path class="cv" d="M330 408 C450 408, 450 228, 560 228"/>
+          <path class="cv" d="M720 228 L780 228"/>
+        </g>
+        <g id="parts">
+          <circle r="7" fill="#3EDDB4"><animateMotion dur="2.6s" repeatCount="indefinite" path="M330 48 C450 48, 450 228, 560 228"/></circle>
+          <circle r="7" fill="#FF7A3D"><animateMotion dur="2.6s" begin="0.65s" repeatCount="indefinite" path="M330 168 C450 168, 450 228, 560 228"/></circle>
+          <circle r="7" fill="#3EDDB4"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M330 288 C450 288, 450 228, 560 228"/></circle>
+          <circle r="7" fill="#FF7A3D"><animateMotion dur="2.6s" begin="1.95s" repeatCount="indefinite" path="M330 408 C450 408, 450 228, 560 228"/></circle>
+        </g>
+        <g id="hub">
+          <circle cx="640" cy="228" r="80" fill="none" stroke="#3EDDB4" stroke-width="2" class="ripple"/>
+          <circle cx="640" cy="228" r="80" fill="#182A3A" stroke="#3EDDB4" stroke-width="3"/>
+          <text x="640" y="236" text-anchor="middle" font-size="26" font-weight="800" style="font-family:var(--display)">Big Data</text>
+        </g>
+        <g id="out">
+          <rect x="790" y="40" width="310" height="380" rx="24" fill="#182A3A" stroke="rgba(234,240,242,.12)"/>
+          <text x="814" y="84" font-size="20" font-weight="700">Previsión (ejemplo)</text>
+          <line x1="814" y1="350" x2="1076" y2="350" stroke="rgba(234,240,242,.2)" stroke-width="2"/>
+          <g class="fb" fill="#FF7A3D">
+            <rect x="822" y="130" width="24" height="220" rx="5"/><rect x="852" y="250" width="24" height="100" rx="5"/><rect x="882" y="270" width="24" height="80" rx="5"/><rect x="912" y="190" width="24" height="160" rx="5"/>
+          </g>
+          <g class="fb" fill="#3EDDB4">
+            <rect x="962" y="260" width="24" height="90" rx="5"/><rect x="992" y="240" width="24" height="110" rx="5"/><rect x="1022" y="210" width="24" height="140" rx="5"/><rect x="1052" y="120" width="24" height="230" rx="5"/>
+          </g>
+          <text x="879" y="378" text-anchor="middle" font-size="16" font-weight="700" style="fill:#FF7A3D">China T1–T4</text>
+          <text x="1019" y="378" text-anchor="middle" font-size="16" font-weight="700" style="fill:#3EDDB4">México T1–T4</text>
+          <text x="814" y="404" font-size="15" style="fill:#A9BCC6">Producir lo que se va a vender</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · BENEFICIOS -->
+<section class="chapter ben" id="beneficios" data-title="Beneficios">
+  <div class="wrap">
+    <h2 class="h2">Qué gana la bodega</h2>
+    <div class="shrink" aria-label="Envíos dañados: del 4 % hoy al 1 % como objetivo">
+      <div class="row"><p class="lab"><b id="pct">4 %</b>dañados</p><div class="bar" id="shrinkBar" style="background:linear-gradient(90deg,#3EDDB4,#FF7A3D)"></div></div>
+      <div class="row"><p class="lab">hoy: 4 % · objetivo: 1 %</p><div></div></div>
+    </div>
+    <div class="gains">
+      <div class="rv"><h3 class="hot">Menos vino dañado</h3><p>Los sensores avisan a tiempo. Se tira menos vino.</p></div>
+      <div class="rv"><h3 class="cool">Menos dinero perdido</h3><p>Menos contenedores perdidos y menos vino parado en el almacén.</p></div>
+      <div class="rv"><h3>Mejor planificación</h3><p>El Big Data dice cuánto producir para China y México.</p></div>
+    </div>
+    <p class="ods">Se tira menos vino: también ayuda al ODS 12, producción y consumo responsables.</p>
+  </div>
+</section>
+
+<!-- 10 · RIESGOS -->
+<section class="chapter risk" id="riesgos" data-title="Riesgos">
+  <div class="wrap">
+    <h2 class="h2 rv">Riesgos y límites</h2>
+    <div class="risks">
+      <article class="rv"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#3EDDB4" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M7.5 11h6M7.5 13.5h6"/></svg></span><h3>Cuestan dinero</h3><p>Sensores, plataforma y alguien que analice los datos. Empezaríamos por las rutas más calurosas.</p></article>
+      <article class="rv"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#3EDDB4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4"/></svg></span><h3>Cobertura y batería</h3><p>En alta mar puede no haber señal y la batería se agota. El sensor guarda los datos y los envía al llegar a tierra.</p></article>
+      <article class="rv key"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#FF7A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg></span><h3>Datos malos, previsiones malas</h3><p>Si los datos están incompletos o mal recogidos, las previsiones de ventas fallan.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · FINAL -->
+<section class="chapter end" id="fin" data-title="Final">
+  <div class="blob" style="width:560px;height:560px;left:-180px;bottom:-200px;background:rgba(62,221,180,.14)"></div>
+  <div class="blob" style="width:520px;height:520px;right:-160px;top:-160px;background:rgba(255,122,61,.16);animation-duration:14s"></div>
+  <div class="wrap">
+    <div>
+      <h2 class="rv">Sentir el calor y prever las ventas</h2>
+      <p class="lead rv" style="margin-top:24px">Los sensores observan. Los datos deciden. El vino llega bien y se produce lo que se vende.</p>
+      <p class="ask">¿Preguntas?</p>
+    </div>
+    <div class="recap">
+      <div class="rv"><b>Sentidos</b><p>Sensores IoT de temperatura en cada contenedor · OT</p></div>
+      <div class="rv"><b>Cerebro</b><p>Big Data con ventas pasadas y datos de cada viaje · IT</p></div>
+      <div class="rv"><b>Resultado</b><p>Menos vino tirado y una producción mejor planificada</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+  // Big Data: nube de puntos alrededor de una tendencia
+  (function () {
+    const svg = document.getElementById('cloudpts'), trend = document.getElementById('trend'), ns = 'http://www.w3.org/2000/svg';
+    const TL = trend.getTotalLength();
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 90; i++) {
+      const pt = trend.getPointAtLength(TL * rnd());
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', (pt.x + (rnd() - 0.5) * 70).toFixed(1));
+      c.setAttribute('cy', (pt.y + (rnd() - 0.5) * 110).toFixed(1));
+      c.setAttribute('r', (2.5 + rnd() * 3.5).toFixed(1));
+      c.setAttribute('fill', rnd() > 0.5 ? '#3EDDB4' : '#A9BCC6');
+      c.setAttribute('class', 'pt');
+      c.style.animationDelay = (-rnd() * 2).toFixed(2) + 's';
+      svg.insertBefore(c, trend);
+    }
+  })();
+
+  // 25 contenedores, uno estropeado
+  const g = $('#g25');
+  for (let i = 0; i < 25; i++) { const el = document.createElement('i'); if (i === 13) el.className = 'bad'; g.appendChild(el); }
+
+  // color según temperatura
+  function tempColor(t) {
+    const stops = [[16, [62, 221, 180]], [28, [255, 179, 71]], [36, [255, 122, 61]], [47, [230, 57, 70]]];
+    if (t <= stops[0][0]) return 'rgb(' + stops[0][1] + ')';
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const [t0, c0] = stops[i - 1], [t1, c1] = stops[i], u = (t - t0) / (t1 - t0);
+        return 'rgb(' + c0.map((c, k) => Math.round(lerp(c, c1[k], u))).join(',') + ')';
+      }
+    }
+    return 'rgb(' + stops[stops.length - 1][1] + ')';
+  }
+
+  /* ---------- escena del calor ---------- */
+  const T = [16, 29, 41, 36, 47, 31];
+  const X = [40, 144, 248, 352, 456, 560];
+  const Y = T.map(v => 290 - v * 5.4);
+  const PLACES = ['Bodega · Alcázar de San Juan', 'Puerto de Valencia, esperando al sol', 'Cruzando el Mar Rojo', 'Océano Índico', 'Transbordo en Singapur', 'Llegada a Shanghái'];
+  const hRead = $('#hRead'), hPlace = $('#hPlace'), hWarn = $('#hWarn'), hLine = $('#hLine'), hDot = $('#hDot'), boxBody = $('#boxBody'), waves = $('#waves');
+  function heat(p) {
+    const f = clamp(p) * 5, i = Math.min(4, Math.floor(f)), u = f - i;
+    const t = lerp(T[i], T[i + 1], u), x = lerp(X[i], X[i + 1], u), y = lerp(Y[i], Y[i + 1], u);
+    let pts = []; for (let k = 0; k <= i; k++) pts.push(X[k] + ',' + Y[k].toFixed(1)); pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+    hLine.setAttribute('points', pts.join(' '));
+    hDot.setAttribute('cx', x); hDot.setAttribute('cy', y);
+    hRead.textContent = Math.round(t) + '°C';
+    hRead.style.color = t > 25 ? '#FF7A3D' : '#3EDDB4';
+    hPlace.textContent = PLACES[Math.round(f)];
+    hWarn.classList.toggle('on', t > 25);
+    boxBody.setAttribute('fill', tempColor(t));
+    waves.setAttribute('opacity', clamp((t - 25) / 15).toFixed(2));
+  }
+
+  /* ---------- escena del viaje ---------- */
+  const route = $('#route'), routeDone = $('#routeDone'), ship = $('#ship'), link = $('#link'), vRead = $('#vRead'), alertEl = $('#alert'), aT = $('#aT'), aS = $('#aS');
+  const L = route.getTotalLength();
+  routeDone.style.strokeDasharray = L; routeDone.style.strokeDashoffset = L;
+  function nearest(px, py) { let best = 0, bd = 1e9; for (let s = 0; s <= 600; s++) { const pt = route.getPointAtLength(L * s / 600); const d = (pt.x - px) ** 2 + (pt.y - py) ** 2; if (d < bd) { bd = d; best = s / 600; } } return best; }
+  const fSuez = nearest(330, 260), fSing = nearest(700, 290);
+  const steps = $$('#steps li');
+  function voyage(u) {
+    u = clamp(u);
+    let sp, t, stage, phase = 0;
+    if (u < 0.55) { sp = lerp(0, fSing, u / 0.55); t = sp < fSuez ? lerp(22, 24, sp / fSuez) : lerp(24, 31, (sp - fSuez) / (fSing - fSuez)); stage = u < 0.25 ? 0 : 1; }
+    else if (u < 0.75) { sp = fSing; if (u < 0.63) { t = 31; phase = 1; } else { t = lerp(31, 24, (u - 0.63) / 0.12); phase = 2; } stage = u < 0.63 ? 2 : 3; }
+    else { sp = lerp(fSing, 1, (u - 0.75) / 0.25); t = lerp(24, 21, (u - 0.75) / 0.25); stage = 3; }
+    const pt = route.getPointAtLength(L * sp);
+    ship.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
+    routeDone.style.strokeDashoffset = L * (1 - sp);
+    link.setAttribute('x1', pt.x.toFixed(1)); link.setAttribute('y1', (pt.y - 34).toFixed(1));
+    link.setAttribute('opacity', stage >= 1 ? '1' : '0');
+    vRead.textContent = Math.round(t) + '°C';
+    vRead.style.color = t > 25 ? '#FF7A3D' : '#3EDDB4';
+    steps.forEach((li, k) => li.classList.toggle('on', k === stage));
+    alertEl.classList.toggle('on', phase > 0);
+    alertEl.classList.toggle('safe', phase === 2);
+    if (phase === 1) { aT.textContent = 'Alerta: 31 °C en Singapur'; aS.textContent = 'El contenedor espera al sol en el transbordo'; }
+    if (phase === 2) { aT.textContent = 'Movido a la sombra'; aS.textContent = 'La temperatura baja y el vino se salva'; }
+  }
+
+  /* ---------- contadores ---------- */
+  function countUp(el) {
+    const end = +el.dataset.count, suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = end + suf; return; }
+    const o = { v: 0 };
+    gsap.to(o, { v: end, duration: 1.4, ease: 'power3.out', onUpdate: () => { el.textContent = Math.round(o.v) + suf; } });
+  }
+
+  /* ---------- capítulos, puntos y teclado ---------- */
+  const chapters = $$('main > section');
+  const dots = $('#dots');
+  chapters.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c.dataset.title); b.addEventListener('click', () => go(stopsFor(c)[0])); dots.appendChild(b); });
+  const dotBtns = $$('button', dots);
+  const triggers = new Map();
+  function stopsFor(c) {
+    const st = triggers.get(c);
+    if (st && c.dataset.stops) return c.dataset.stops.split(',').map(f => st.start + (+f) * (st.end - st.start));
+    return [c.getBoundingClientRect().top + window.scrollY];
+  }
+  function allStops() { return chapters.flatMap(stopsFor).sort((a, b) => a - b); }
+  function go(y) { window.scrollTo({ top: Math.round(y) + 1, behavior: reduce ? 'auto' : 'smooth' }); }
+  const hint = $('#hint');
+  window.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const next = ['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
+    const prev = ['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (!next && !prev) return;
+    e.preventDefault(); hint.classList.add('gone');
+    const s = allStops(), y = window.scrollY;
+    if (next) { const n = s.find(v => v > y + 8); if (n !== undefined) go(n); }
+    else { const p = s.filter(v => v < y - 8).pop(); go(p !== undefined ? p : 0); }
+  });
+  setTimeout(() => hint.classList.add('gone'), 9000);
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#bar').style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+    const mid = scrollY + innerHeight * 0.45;
+    let cur = 0; chapters.forEach((c, i) => { if (stopsFor(c)[0] <= mid) cur = i; });
+    dotBtns.forEach((b, i) => b.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* ---------- sin GSAP o con movimiento reducido: todo en su estado final ---------- */
+  if (reduce || !window.gsap || !window.ScrollTrigger) {
+    heat(1); voyage(1); $('#shrinkBar').style.transform = 'scaleX(.25)'; $('#pct').textContent = '1 %';
+    $$('#calor, #viaje, #cerebro').forEach(s => s.querySelector('.stage').style.height = 'auto');
+    onScroll(); return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  const smooth = { heat: 0, heatT: 0, voy: 0, voyT: 0 };
+  heat(0); voyage(0);
+  gsap.ticker.add(() => {
+    smooth.heat += (smooth.heatT - smooth.heat) * 0.14;
+    smooth.voy += (smooth.voyT - smooth.voy) * 0.12;
+    heat(smooth.heat); voyage(smooth.voy);
+  });
+
+  triggers.set($('#calor'), ScrollTrigger.create({ trigger: '#calor', start: 'top top', end: '+=260%', pin: true, onUpdate: s => { smooth.heatT = s.progress; } }));
+  triggers.set($('#viaje'), ScrollTrigger.create({ trigger: '#viaje', start: 'top top', end: '+=320%', pin: true, onUpdate: s => { smooth.voyT = s.progress; } }));
+
+  // previsión
+  const cvs = $$('#cerebro .cv');
+  cvs.forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#cerebro', start: 'top top', end: '+=240%', pin: true, scrub: 0.8 } });
+  tl.from('#cerebro .inp', { opacity: 0, x: -60, stagger: 0.12, duration: 0.5, ease: 'power3.out' })
+    .to(cvs, { strokeDashoffset: 0, duration: 0.6, stagger: 0.08, ease: 'none' }, '-=0.2')
+    .from('#parts', { opacity: 0, duration: 0.2 }, '<')
+    .from('#hub', { scale: 0.4, opacity: 0, svgOrigin: '640 228', duration: 0.5, ease: 'back.out(1.6)' }, '-=0.3')
+    .from('#out', { opacity: 0, x: 40, duration: 0.4 })
+    .from('#cerebro .fb rect', { scaleY: 0, transformOrigin: '50% 100%', stagger: 0.06, duration: 0.5, ease: 'power3.out' });
+  triggers.set($('#cerebro'), tl.scrollTrigger);
+
+  // línea de tendencia del Big Data
+  const tr = document.getElementById('trend'), trL = tr.getTotalLength();
+  gsap.fromTo(tr, { strokeDasharray: trL, strokeDashoffset: trL }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '#que-bigdata', start: 'top 65%', end: 'center 50%', scrub: 0.6 } });
+
+  // beneficios: la barra del 4 % baja al 1 %
+  const pctEl = $('#pct');
+  gsap.fromTo('#shrinkBar', { scaleX: 1 }, { scaleX: 0.25, ease: 'none', scrollTrigger: { trigger: '#beneficios', start: 'top 70%', end: 'center 45%', scrub: 0.6, onUpdate: s => { pctEl.textContent = Math.max(1, Math.round(4 - 3 * s.progress)) + ' %'; } } });
+
+  // apariciones
+  $$('.rv').forEach(el => gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+  $$('[data-count]').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => countUp(el) }));
+  gsap.from('#g25 i', { scale: 0, opacity: 0, stagger: 0.03, duration: 0.5, ease: 'back.out(2)', scrollTrigger: { trigger: '#cuatro', start: 'top 70%', once: true } });
+
+  // entrada de la portada
+  gsap.from('.hero h1, .hero .lead, .hero .byline', { y: 40, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out' });
+  gsap.from('.hero .bottle', { scale: 0.85, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 0.2 });
+
+  ScrollTrigger.addEventListener('refresh', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
